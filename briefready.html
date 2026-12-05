@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BriefReady: turn vague client requests into clear briefs</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#f5f7fa;--sf:#fff;--tx:#1f2937;--mu:#5b6675;--bd:#d5dce4;--hd:#0b1f3a;--tl:#0e7f7b;--g:#1e8e5a;--gb:#dcf3e6;--a:#a86a00;--ab:#fcefd2;--r:#c0392b;--rb:#f8dedb;--fl:#fff3a8}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1520;--sf:#16202e;--tx:#e6ebf2;--mu:#9aa7b8;--bd:#2a3748;--hd:#d4ecf7;--tl:#5fd1cb;--g:#5fd197;--gb:#12301f;--a:#f0b44a;--ab:#3a2c0a;--r:#ff8b7d;--rb:#3b1a16;--fl:#5a4b00}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1520;--sf:#16202e;--tx:#e6ebf2;--mu:#9aa7b8;--bd:#2a3748;--hd:#d4ecf7;--tl:#5fd1cb;--g:#5fd197;--gb:#12301f;--a:#f0b44a;--ab:#3a2c0a;--r:#ff8b7d;--rb:#3b1a16;--fl:#5a4b00}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:18px 14px 40px}
+h1,h2{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;color:var(--hd);margin:0 0 6px}
+h1{font-size:34px;line-height:1.1}h2{font-size:20px}
+h3{font-size:14px;margin:14px 0 2px;font-weight:700}h3.C{color:var(--g)}h3.U{color:var(--a)}h3.M{color:var(--r)}
+.mu{color:var(--mu)}.p{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:12px 0}
+textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;resize:vertical;min-height:120px}
+textarea.o{min-height:230px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;min-width:0}
+button{font:inherit;cursor:pointer;color:var(--hd);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:7px 12px}
+button.pri{background:var(--hd);color:var(--bg);border-color:var(--hd);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--tl);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.row input{flex:1 1 180px}
+.barw{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}#bar{height:100%;width:0;background:var(--g);transition:width .4s}
+.rd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grid{display:grid;gap:0 14px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}}
+.orig{white-space:pre-wrap;word-wrap:break-word;font-size:16px;line-height:1.8}
+mark{color:inherit;border-radius:3px;padding:1px 2px;cursor:pointer}mark.C{background:var(--gb);border-bottom:2px solid var(--g)}mark.U{background:var(--ab);border-bottom:2px solid var(--a)}
+.card{border:1px solid var(--bd);border-left:4px solid var(--bd);border-radius:8px;padding:8px 10px;margin:7px 0;background:var(--sf)}
+.card.C{border-left-color:var(--g)}.card.U{border-left-color:var(--a)}.card.M{border-left-color:var(--r)}
+.chip{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px}.chip.C{background:#1e8e5a}.chip.U{background:#a86a00}.chip.M{background:#c0392b}
+.pr{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:9px;padding:0 6px}
+.qt{font-style:italic;color:var(--hd)}.ask{font-size:13.5px;margin-top:3px}
+.f{animation:fl 1.2s}@keyframes fl{0%,60%{background:var(--fl)}}
+@media(prefers-reduced-motion:reduce){.f{animation:none;outline:2px solid var(--tl)}#bar{transition:none}}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rk{font-size:13px;color:var(--r);margin-top:2px}.vd{font-size:13px;padding:2px 10px;border-radius:9px;color:#fff;margin-left:8px}
+</style></head><body><div class="w">
+<header><h1>BriefReady</h1>
+<p class="mu" style="max-width:62ch;margin:0">Paste a vague client request. You get a draft brief that separates what is confirmed, what is unclear and what is missing, with the client’s own words as proof.</p></header>
+<section class="p"><label for="in"><b>Client request</b></label>
+<textarea id="in" rows="6" placeholder="Paste the client’s message here"></textarea>
+<div class="row"><button id="go" class="pri">Review request</button><button id="clr">Clear</button>
+<select id="ty" aria-label="Project type"><option value="auto">Project type: auto-detect</option><option value="website">Website</option><option value="app">App or software</option><option value="design">Design or branding</option><option value="content">Content or video</option><option value="other">Other</option></select></div>
+<div class="row mu">Try an example: <span id="smp" class="row" style="margin:0"></span></div>
+<div id="msg" class="mu" role="status"></div></section>
+<div id="res" hidden>
+<section class="p"><div class="rd"><b id="ready"></b><span id="typ" class="mu"></span></div><div class="barw"><div id="bar"></div></div><div id="guard" class="mu"></div></section>
+<div class="grid two"><section class="p"><h2>Original request</h2><div id="orig" class="orig"></div>
+<p class="mu" style="font-size:13px;margin:8px 0 0">Green is confirmed, amber is unclear. Select a highlight or a card to link them.</p></section>
+<section class="p"><h2>Review</h2><div id="cards"></div></section></div>
+<section class="p"><h2>Client replied?</h2><p class="mu" style="margin:0 0 6px">Paste their answer. Anything that settles an open point moves to Confirmed, with the source shown as “client reply”.</p><textarea id="rp" rows="3" placeholder="For example: Launch by 20 December. Budget ₹50,000. Pages: Home, Menu, Order, Contact."></textarea><div class="row"><button id="rg" class="pri">Apply reply</button><span id="rm" class="mu" role="status"></span></div></section>
+<h2 style="margin-top:18px">Edit and copy</h2>
+<section class="p"><div class="hd"><b>Draft brief</b><span><button id="r_brief" hidden>Reset to generated</button> <button class="cp" data-k="brief">Copy</button></span></div><textarea id="t_brief" class="o"></textarea></section>
+<section class="p"><div class="hd"><b>Deliverables checklist</b><span><button id="r_check" hidden>Reset to generated</button> <button class="cp" data-k="check">Copy</button></span></div><textarea id="t_check" class="o" style="min-height:160px"></textarea></section>
+<section class="p"><div class="hd"><b>Questions for the client</b><span><button id="r_ask" hidden>Reset to generated</button> <button class="cp" data-k="ask">Copy</button></span></div><textarea id="t_ask" class="o"></textarea></section>
+</div>
+<p class="mu" style="font-size:13px">Analysis runs in your browser. Nothing is stored or sent anywhere. This is a draft: review it before sharing.</p>
+</div>
+<script>
+const SL=[{id:'project',n:'What is being built',p:1,c:0},{id:'scope',n:'Scope list (pages, screens, items)',p:1,c:1},{id:'features',n:'Key features',p:1,c:1},{id:'deadline',n:'Deadline',p:1,c:1},{id:'budget',n:'Budget',p:1,c:1},{id:'content',n:'Who supplies content',p:2,c:1},{id:'design',n:'Look and feel, references',p:2,c:1},{id:'platform',n:'Platform, hosting and tools',p:2,c:1},{id:'done',n:'Definition of done',p:2,c:1},{id:'revisions',n:'Revisions and approvals',p:3,c:1},{id:'support',n:'Maintenance after launch',p:3,c:1}];
+const SM={};SL.forEach(s=>SM[s.id]=s);
+const Q={project:{_:'What exactly should be built, and for whom?'},scope:{website:'Which pages or sections do you need (for example Home, About, Menu, Contact)?',app:'Which screens and user roles should the first version include?',design:'Which items should I deliver (for example logo, colour palette, social media kit) and in which file formats?',content:'How many pieces, how long is each, and in which format?',_:'What exactly should be delivered, and what is out of scope?'},features:{_:'Which features are must-have for the first version, and which can wait?'},deadline:{_:'What date do you need the first version and the final delivery by?'},budget:{_:'What budget range should I plan around?'},content:{_:'Who will provide the text, images and other material, and by when?'},design:{_:'Could you share 2 or 3 examples you like (links or screenshots), plus any brand colours or logo?'},platform:{website:'Do you already have a domain and hosting, or a platform you prefer (for example WordPress or Shopify)?',app:'Which platforms (Android, iOS, web) do you need, and do you have a technology preference?',_:'Are there tools, platforms or file formats I must use?'},done:{_:'How will we both know it is finished? What must work for you to accept it?'},revisions:{_:'How many rounds of changes are included, and who approves each stage?'},support:{_:'Who maintains it after launch, and do you need ongoing support?'}};
+const qf=(s,t)=>(Q[s]&&(Q[s][t]||Q[s]._))||'Could you clarify this point?';
+const RISK={project:'Building the wrong thing.',scope:'Scope creep: every extra page becomes unpaid work.',features:'Features discovered after the quote is agreed.',deadline:'Deadline disputes and unpaid overtime.',budget:'A quote that gets rejected, or work that is never fully paid.',content:'Delays waiting for text and images that never arrive.',design:'Endless redesigns because “modern” meant something else.',platform:'Rebuilding on the wrong platform.',done:'No agreed finish line, so the project never closes.',revisions:'Unlimited changes with no extra pay.',support:'Surprise maintenance requests after launch.'};
+const V=[
+[/\b(asap|a\.s\.a\.p\.?|as soon as possible|soon|quick(?:ly)?|urgent(?:ly)?|immediately|right away|tomorrow|next week|this week|end of (?:the )?(?:week|month))\b/gi,'deadline','No exact date.','You said “{t}”. What exact date do you need the first version and the final delivery by?'],
+[/\bbefore\s+[A-Z][a-z]+\b/g,'deadline','Relative date, not an exact one.','You said “{t}”. What is the exact date?'],
+[/\b(modern|simple|clean|minimal(?:ist)?|sleek|professional|premium|elegant|beautiful|attractive|stunning|catchy|creative|user[- ]friendly|intuitive|easy to use|eye[- ]catching|trendy|fresh|unique)\b/gi,'design','Style words mean different things to different people.','By “{t}”, can you share 2 or 3 examples you like?'],
+[/\b(fast|scalable|secure|robust|reliable|high[- ]performance|seamless|smooth|lightweight|powerful|advanced)\b/gi,'done','No measurable target.','By “{t}”, what measurable target do you have (for example, pages load in under 3 seconds)?'],
+[/\b(etc\.?|and so on|and more|various|several|a few|stuff)\b/gi,'scope','The list is open-ended.','You wrote “{t}”. Please list everything that should be included.'],
+[/\b(?:like|similar to|inspired by|same as)\s+[A-Z][\w'’]+(?:\s[A-Z][\w'’]+)?/g,'design','Unclear what to copy.','You mentioned “{t}”. Which parts should I follow: features, flow or look?']];
+const MO='jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const HG=/\b(maybe|might|perhaps|if possible|ideally|optional(?:ly)?|nice to have|would be nice|probably|not sure|i think)\b/i;
+const D=[['design',/#[0-9a-f]{3,6}\b|https?:\/\/\S+|\b(?:red|blue|green|black|white|yellow|orange|purple|pink|navy|teal)\b/i,'Design detail'],['platform',/\b(?:wordpress|shopify|wix|webflow|react|next\.?js|flutter|android|ios|node|django|laravel|php|python|firebase|hosting|domain)\b/i,'Platform'],['revisions',/\b\d+\s+(?:rounds?\s+of\s+)?(?:revisions?|changes|rounds)\b|\brevisions?\b/i,'Revisions'],['done',/\b(?:acceptance|sign[- ]?off|done when|success (?:is|means)|launch when)\b/i,'Definition of done'],['support',/\b(?:maintenance|after launch|post[- ]launch|handover|support plan)\b/i,'Maintenance']];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const trimSpan=(t,s,e)=>{while(s<e&&/[\s.,;:!?]/.test(t[s]))s++;while(e>s&&/[\s.,;:!?]/.test(t[e-1]))e--;return[s,e]};
+function analyze(text){
+ const items=[];let id=0;
+ const ov=(s,e)=>items.some(i=>s<i.end&&e>i.start);
+ const add=(st,slot,label,s,e,note,ask)=>{[s,e]=trimSpan(text,s,e);if(e-s<2||ov(s,e))return null;const it={id:++id,st,slot,label,q:text.slice(s,e),start:s,end:e,note:note||'',ask:ask||'',src:'text'};items.push(it);return it};
+ const each=(re,fn)=>{re.lastIndex=0;let m;while((m=re.exec(text))){if(m[0]==='')re.lastIndex++;fn(m)}};
+ const sents=[];each(/[^.!?\n]+[.!?]*/g,m=>sents.push({s:m.index,e:m.index+m[0].length,t:m[0]}));
+ const sentOf=p=>sents.find(x=>p>=x.s&&p<x.e)||{t:''};
+ each(/\b(?:web ?site|web ?app|mobile app|app|application|landing page|e-?commerce(?: (?:site|store|website))?|online store|store|portfolio|blog|dashboard|logo|branding|brand identity|poster|video|chatbot|software|platform|game|plugin|extension)\b(?:\s+for\s+(?:(?:my|our|a|an|the)\s+)?[\w'’-]+(?:\s+(?!with\b|and\b|that\b|which\b|to\b|in\b|by\b|for\b|so\b|but\b|as\b)[\w'’-]+)?)?/gi,m=>add('C','project','Deliverable',m.index,m.index+m[0].length));
+ each(new RegExp('\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:'+MO+')\\b(?:\\s+\\d{4})?|(?:'+MO+')\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|(?:in|within)\\s+\\d+\\s+(?:days?|weeks?|months?)|by\\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day)','gi'),m=>add('C','deadline','Deadline',m.index,m.index+m[0].length));
+ V.forEach(([re,slot,note,qt])=>each(re,m=>{const it=add('U',slot,'Vague wording',m.index,m.index+m[0].length,note);if(it)it.ask=qt.replace('{t}',it.q)}));
+ each(/\b(cheap|affordable|reasonable|low[- ]cost|flexible|negotiable|tight|limited)\b/gi,m=>{if(/budget|price|cost|pay|rate|spend/i.test(sentOf(m.index).t)){const it=add('U','budget','Vague wording',m.index,m.index+m[0].length,'No figure or range.');if(it)it.ask='You said the budget is “'+it.q+'”. Roughly what range should I plan around?'}});
+ each(/(?:(?:around|about|approx\w*|roughly|nearly|~)\s*)?(?<![a-z])(?:₹|rs\.?|inr|\$|usd|€|£)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakhs?|lacs?|million)?\b|\b\d[\d,]*\s?(?:rupees|dollars|usd|inr)\b/gi,m=>{const ap=/^(around|about|approx|roughly|nearly|~)/i.test(m[0]);const it=add(ap?'U':'C','budget',ap?'Approximate budget':'Budget',m.index,m.index+m[0].length,ap?'Approximate figure.':'');if(it&&ap)it.ask='You said “'+it.q+'”. Is that a fixed ceiling or a target, and is there flexibility?'});
+ each(/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:pages?|screens?|languages?|sections?|products?|logos?|videos?|posts?|users?)\b/gi,m=>add('C','scope','Scope',m.index,m.index+m[0].length));
+ each(/\b(?:pages?|screens?|sections?)\s*(?::|-|are|include)\s*([^.!?\n;]+)/gi,m=>add('C','scope','Scope',m.index+m[0].length-m[1].length,m.index+m[0].length));
+ each(/\b(?:with|including|includes?|have|has|plus|must have|should have)\s+([^.!?\n;]+)/gi,m=>{const base=m.index+m[0].length-m[1].length;let pos=0;
+  m[1].split(',').forEach(c=>{const cs=base+pos;pos+=c.length+1;const pcs=[];
+   if(/\band\b/i.test(c)){const ps=c.split(/\s+and\s+/i);if(ps.every(p=>p.trim().split(/\s+/).length<=3)){let o=0;ps.forEach(p=>{const i=c.indexOf(p,o);pcs.push([i,p]);o=i+p.length})}}
+   if(!pcs.length)pcs.push([0,c]);
+   pcs.forEach(([o,p])=>{const t=p.replace(/\s*\b(etc|and so on|and more)\.?\s*$/i,'');
+    if(t.trim().length<3||/^\s*(to|be|been|a lot)\b/i.test(t)||V.some(v=>{v[0].lastIndex=0;return v[0].test(t)}))return;
+    add('C','features','Feature',cs+o,cs+o+t.length)})})});
+ each(/\b(?:I|We|we)(?:['’]ll| will| can| shall)?\s+(?:send|provide|share|give|supply|write|handle|manage|prepare|upload)\b[^.!?\n;,]*/g,m=>add('C',/photo|image|logo|text|content|copy|data|video|material|picture|brand/i.test(m[0])?'content':'extra','Client provides',m.index,m.index+m[0].length));
+ each(/\byou\s+(?:can|will|should|may|could)\s+[^.!?\n;,]*/gi,m=>add('C',/tech|stack|platform|tool|framework/i.test(m[0])?'platform':'extra','Builder’s role',m.index,m.index+m[0].length));
+ D.forEach(([slot,re,l])=>{const m=re.exec(text);if(m)add('C',slot,l,m.index,m.index+m[0].length)});
+ sents.forEach(se=>{if(!HG.test(se.t))return;let any=false;
+  items.forEach(i=>{if(i.st==='C'&&i.start>=se.s&&i.end<=se.e){i.st='U';i.label='Hedged request';i.note='Hedged: may not be required.';i.ask='Is “'+i.q+'” required, or optional?';any=true}});
+  if(!any){const it=add('U','extra','Hedged request',se.s,se.e,'Hedged: may not be required.');if(it)it.ask='You wrote “'+it.q+'”. Is this required, or optional?'}});
+ const ok=items.filter(i=>text.slice(i.start,i.end)===i.q);
+ return{items:ok,total:items.length};
+}
+function derive(base,settled,type){
+ const items=base.filter(i=>!(i.st!=='C'&&(settled[i.slot]||settled['x'+i.id])));
+ Object.keys(settled).forEach(k=>items.push({id:'s'+k,st:'C',slot:k[0]==='x'&&!SM[k]?'extra':k,label:SM[k]?SM[k].n:'Settled item',q:'',val:settled[k],start:-1,end:-1,src:(typeof replied!=='undefined'&&replied[k])?'reply':'you'}));
+ let ready=0;
+ SL.forEach(s=>{const c=items.some(i=>i.slot===s.id&&i.st==='C'),u=items.some(i=>i.slot===s.id&&i.st==='U');
+  if(!c&&!u)items.push({id:'m'+s.id,st:'M',slot:s.id,label:s.n,q:'',start:-1,end:-1,note:'Never mentioned in the request.',ask:qf(s.id,type)});
+  if(s.c&&c&&!u)ready++});
+ return{items,ready};
+}
+const val=i=>i.val||('“'+i.q+'”');
+const pr=i=>SM[i.slot]?SM[i.slot].p:2;
+function cBrief(items,text){const L=['PROJECT BRIEF (draft, review before sharing)',''];
+ SL.forEach(s=>{const v=items.filter(i=>i.slot===s.id&&i.st==='C').map(i=>i.val?i.val+(i.src==='reply'?' [client reply]':' [confirmed by you]'):val(i)),u=items.filter(i=>i.slot===s.id&&i.st==='U');
+  L.push(s.n+': '+(v.length&&!u.length?v.join('; '):u.length?'To be confirmed (client said '+u.map(val).join(', ')+')'+(v.length?'; confirmed so far: '+v.join('; '):''):'To be confirmed'))});
+ const ex=items.filter(i=>i.slot==='extra'&&i.st==='C');
+ if(ex.length){L.push('','Other confirmed details:');ex.forEach(i=>L.push('- '+i.label+': '+(i.val||val(i))))}
+ L.push('','ORIGINAL REQUEST (quoted):',text);return L.join('\n')}
+function cCheck(items){const L=[];items.filter(i=>i.st==='C').forEach(i=>L.push('[x] '+i.label+': '+(i.val||val(i))));
+ SL.forEach(s=>{const c=items.some(i=>i.slot===s.id&&i.st==='C'),u=items.some(i=>i.slot===s.id&&i.st==='U');if(!c||u)L.push('[ ] '+s.n+': to be confirmed')});return L.join('\n')}
+function cAsk(items){const q=items.filter(i=>i.st!=='C'&&i.ask).sort((a,b)=>pr(a)-pr(b)||(a.st==='M')-(b.st==='M')||a.start-b.start).slice(0,8);
+ if(!q.length)return'No open questions. Everything needed is confirmed.';
+ return'Hi,\n\nThanks for sending this over. Before I start, a few quick questions so we are aligned:\n\n'+q.map((i,n)=>(n+1)+'. '+i.ask).join('\n')+'\n\nOnce I have your answers, I will send you a clear written scope.\n\nThanks!'}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const SAMPLES=[['Bakery website',"Hi! I need a modern website for my bakery with online ordering. Need it ASAP, before Diwali. I’ll send the photos myself. Budget is flexible."],['One-line request',"Build a modern website quickly"],['Pet grooming app',"We want a mobile app like Uber for pet grooming. It should be user-friendly and have login, booking, payments etc. Maybe push notifications if possible. Launch by 15 March. Budget around ₹80,000. You can choose the tech."]];
+let base=[],items=[],settled={},replied={},type='other',text='',dirty={},guard={ok:0,all:0};
+const NM={C:'Confirmed',U:'Unclear',M:'Missing'};
+const GEN={brief:()=>cBrief(items,text),check:()=>cCheck(items),ask:()=>cAsk(items)};
+function detect(){const p=base.find(i=>i.slot==='project'),q=p?p.q.toLowerCase():'';return/web ?site|landing|store|portfolio|blog|dashboard|web ?app/.test(q)?'website':/app|software|platform|chatbot|game/.test(q)?'app':/logo|brand|poster/.test(q)?'design':/video/.test(q)?'content':'other'}
+function hl(){let p=0,h='';items.filter(i=>i.start>=0&&i.st!=='M').sort((a,b)=>a.start-b.start).forEach(i=>{if(i.start<p)return;h+=esc(text.slice(p,i.start))+'<mark class="'+i.st+'" data-i="'+i.id+'">'+esc(text.slice(i.start,i.end))+'</mark>';p=i.end});return h+esc(text.slice(p))}
+function cards(){let h='';['C','U','M'].forEach(st=>{const L=items.filter(i=>i.st===st).sort((a,b)=>st==='M'?SM[a.slot].p-SM[b.slot].p:a.start-b.start);
+ h+='<h3 class="'+st+'">'+NM[st]+' ('+L.length+')</h3>';
+ L.forEach(i=>{h+='<div class="card '+st+'" data-i="'+i.id+'"><div><span class="chip '+st+'">'+NM[st]+'</span> <b>'+esc(i.label)+'</b>'+(st!=='C'?' <span class="pr">P'+pr(i)+'</span>':'')+(i.src==='you'?' <span class="pr">confirmed by you</span>':'')+(i.src==='reply'?' <span class="pr">client reply</span>':'')+'</div>'
+ +(i.q?'<div class="qt">“'+esc(i.q)+'”</div>':'')+(i.val?'<div>'+esc(i.val)+'</div>':'')+(i.note?'<div class="mu" style="font-size:13px">'+esc(i.note)+'</div>':'')
+ +(st!=='C'?'<div class="ask">Ask: '+esc(i.ask)+'</div>'+(RISK[i.slot]?'<div class="rk">Risk if you guess: '+RISK[i.slot]+'</div>':'')+'<div class="row"><input placeholder="Client’s answer or your decision" aria-label="Answer for '+esc(i.label)+'"><button class="s">Mark settled</button></div>':'')+'</div>'})});return h}
+function out(){for(const k in GEN){if(!dirty[k])$('t_'+k).value=GEN[k]();$('r_'+k).hidden=!dirty[k]}}
+function refresh(){const d=derive(base,settled,type);items=d.items;
+ $('ready').innerHTML=d.ready+' of 10 decisions settled <span class="vd" style="background:'+(d.ready<4?'#c0392b':d.ready<8?'#a86a00':'#1e8e5a')+'">'+(d.ready<4?'Not safe to quote yet':d.ready<8?'Nearly there':'Safe to start')+'</span>';$('bar').style.width=d.ready*10+'%';
+ $('typ').textContent='Project type: '+({website:'website',app:'app or software',design:'design or branding',content:'content or video',other:'other'})[type];
+ $('guard').textContent='Provenance Guard: '+guard.ok+' of '+guard.all+' quotes verified word for word in your original text.';
+ $('orig').innerHTML=hl();$('cards').innerHTML=cards();out()}
+function run(){text=$('in').value.trim();
+ if(!text){$('res').hidden=true;$('msg').textContent='Paste a client request first, or pick an example.';return}
+ $('msg').textContent='';settled={};replied={};dirty={};$('rm').textContent='';const r=analyze(text);base=r.items;guard={ok:r.items.length,all:r.total};
+ type=$('ty').value==='auto'?detect():$('ty').value;refresh();$('res').hidden=false}
+function flash(sel){const el=document.querySelector(sel);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('f');void el.offsetWidth;el.classList.add('f')}
+$('go').onclick=run;
+$('clr').onclick=()=>{$('in').value='';$('res').hidden=true;$('msg').textContent='';$('in').focus()};
+$('ty').onchange=()=>{if(!base.length)return;type=$('ty').value==='auto'?detect():$('ty').value;refresh()};
+$('cards').onclick=e=>{if(e.target.tagName==='INPUT')return;const c=e.target.closest('.card');if(!c)return;
+ if(e.target.closest('button.s')){const inp=c.querySelector('input'),v=inp.value.trim();if(!v){inp.focus();return}
+  const it=items.find(x=>String(x.id)===c.dataset.i);settled[it.slot==='extra'?'x'+it.id:it.slot]=v;refresh();return}
+ flash('mark[data-i="'+c.dataset.i+'"]')};
+$('orig').onclick=e=>{const m=e.target.closest('mark');if(m)flash('.card[data-i="'+m.dataset.i+'"]')};
+['brief','check','ask'].forEach(k=>{$('t_'+k).oninput=()=>{dirty[k]=true;$('r_'+k).hidden=false};$('r_'+k).onclick=()=>{dirty[k]=false;out()}});
+document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{const t=$('t_'+b.dataset.k);try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1400)});
+$('rg').onclick=()=>{const t=$('rp').value.trim();if(!t||!base.length){$('rm').textContent='Paste the client’s reply first.';return}
+ const g={};analyze(t).items.filter(i=>i.st==='C'&&SM[i.slot]&&i.slot!=='project').forEach(i=>(g[i.slot]=g[i.slot]||[]).push(i.q));
+ let n=0;Object.keys(g).forEach(s=>{if(items.some(i=>i.slot===s&&i.st!=='C')){settled[s]=g[s].join('; ');replied[s]=1;n++}});
+ $('rm').textContent=n?n+' open point'+(n>1?'s':'')+' settled from the reply.':'Nothing in the reply settles an open point yet.';refresh()};
+SAMPLES.forEach(([n,s])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$('in').value=s;run()};$('smp').appendChild(b)});
+$('in').value=SAMPLES[0][1];run();
+</script></body></html>
